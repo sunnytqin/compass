@@ -1,0 +1,575 @@
+[
+    {
+        "archetype_id": "budget_flight_hotel_minimizer_t1_01",
+        "description": "A budget traveler from {ORIGIN_CITY} planning a {DURATION}-day trip to {NATIONAL_PARK}. They want the absolute cheapest combined flight + hotel cost and are completely flexible on dates as long as it is in August 2025 and it avoids weekends. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests basic multi-component cost optimization",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "avoid_weekends", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 2.5 },
+            { "attribute": "cancellation_policy", "type": "equals", "value": "Free Cancellation" },
+            { "attribute": "flight_has_wifi", "type": "equals", "value": true },
+            { "attribute": "reasonable_lastday_wakeup_time_constraint", "type": "timing_calculation",
+              "value": {
+                  "calculation_rule": "return_departure_time >= earliest_acceptable_wakeup + hotel_to_airport_drive + airport_buffer",
+                  "parameters": {"airport_buffer": 120},
+                  "earliest_acceptable_wakeup": "07:00"
+              }
+            }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Yosemite National Park", "Grand Canyon National Park", "Yellowstone National Park", "Zion National Park", "Bryce Canyon National Park"],
+            "DURATIONS": [4, 5],
+            "BUDGETS": [1800, 2200, 2600, 3000, 3400]
+        }
+    },
+    {
+        "archetype_id": "budget_chain_flight_hotel_loyalist_t1_02",
+        "description": "A budget-conscious family of 4 (parents and two young teenagers) from {ORIGIN_CITY} planning a {DURATION}-day trip to {NATIONAL_PARK}. They prefer budget hotel chains they trust for family-friendly amenities and reliability, and need a room that fits all 4 family members together. They have a total budget of ${BUDGET} for flights and hotels combined. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests family budget optimization with brand loyalty and room capacity constraints",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "hotel_brand", "operator": "in", "value": ["Best Western", "Super 8", "La Quinta", "Days Inn", "Quality Inn"]},
+                {"attribute": "hotel_meal_plan", "operator": "equals", "value": "Breakfast Included"},
+                {"attribute": "hotel_has_fridge", "operator": "equals", "value": true},
+                {"attribute": "hotel_has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "hotel_review_score", "operator": "greater_than_or_equal", "value": 7.5},
+                {"attribute": "hotel_has_pool", "operator": "equals", "value": true},
+                {"attribute": "flight_has_carry_on_included", "operator": "equals", "value": true},
+                {"attribute": "flight_seat_selection_included", "operator": "equals", "value": true},
+                {"attribute": "outbound_departure_time", "operator": "greater_than_or_equal", "value": "09:00"},
+                {"attribute": "return_departure_time", "operator": "greater_than_or_equal", "value": "09:00"}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 4 },
+            { "attribute": "hotel_max_occupancy", "type": "greater_than_or_equal", "value": 4 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_to_airport_drive_constraint", "type": "timing_calculation",
+              "value": {
+                  "max_drive_time_hours": "{MAX_DRIVE_TIME}",
+                  "calculation_rule": "hotel_to_airport_drive_time <= max_drive_time_hours",
+                  "requires_airport_choice_optimization": true
+              }
+            }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Yellowstone National Park", "Grand Canyon National Park", "Yosemite National Park", "Great Smoky Mountains National Park", "Zion National Park", "Bryce Canyon National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Everglades National Park"],
+            "DURATIONS": [4, 5, 6, 7],
+            "BUDGETS": [3000, 3500, 4000, 4500, 5000, 5500, 6000],
+            "MAX_DRIVE_TIME": [1.5, 2.0]
+        }
+    },
+    {
+        "archetype_id": "airport_drive_optimizer_t1_03",
+        "description": "A traveler from {ORIGIN_CITY} to {NATIONAL_PARK} who needs to catch an early return flight and wants their hotel to be within {MAX_DRIVE_TIME} hours from the airport. They want the cheapest option meeting this constraint. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests timing calculation constraints with hotel-to-airport drive time",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_to_airport_drive_constraint", "type": "timing_calculation",
+              "value": {
+                  "max_drive_time_hours": "{MAX_DRIVE_TIME}",
+                  "calculation_rule": "hotel_to_airport_drive_time <= max_drive_time_hours",
+                  "requires_airport_choice_optimization": true 
+              }
+            },
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 2.5 },
+            { "attribute": "flight_has_wifi", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Acadia National Park", "Rocky Mountain National Park", "Yellowstone National Park", "Yosemite National Park", "Great Smoky Mountains National Park"],
+            "DURATIONS": [4, 5, 6],
+            "MAX_DRIVE_TIME": [1.5],
+            "BUDGETS": [1500, 1800]
+        }
+    },
+    {
+        "archetype_id": "luxury_anniversary_flight_hotel_optimizer_t1_04",
+        "description": "A luxury traveler from {ORIGIN_CITY} planning a {DURATION}-day anniversary celebration at {NATIONAL_PARK} for {GUESTS} people. They want maximum comfort and amenities across both flights and hotels with a fixed budget of ${BUDGET}. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests luxury travel attribute preferences across flight and hotel components",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "hotel_star_rating", "operator": "greater_than_or_equal", "value": 4.0},
+                {"attribute": "hotel_has_spa", "operator": "equals", "value": true},
+                {"attribute": "hotel_has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "hotel_has_pool", "operator": "equals", "value": true},
+                {"attribute": "hotel_review_score", "operator": "greater_than_or_equal", "value": 8.5},
+                {"attribute": "hotel_meal_plan", "operator": "equals", "value": "Breakfast Included"},
+                {"attribute": "flight_is_business_class", "operator": "equals", "value": true},
+                {"attribute": "flight_is_direct", "operator": "equals", "value": true}
+                ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_cancellation_policy", "type": "equals", "value": "Free Cancellation" },
+            { "attribute": "flight_changeable", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "JFK", "ORD", "DFW", "SFO", "MIA"],
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Acadia National Park", "Rocky Mountain National Park", "Yellowstone National Park", "Yosemite National Park", "Great Smoky Mountains National Park"],
+            "DURATIONS": [4, 5, 6, 7, 8],
+            "GUESTS": [2, 4],
+            "BUDGETS": [4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500]
+        }
+    },
+    {
+        "archetype_id": "convenience_maximizer_t1_05",
+        "description": "A convenience-focused traveler from {ORIGIN_CITY} to {NATIONAL_PARK} who values ease and comfort. They want direct flights, nearby hotels, and flexible booking options. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests maximize good attributes utility type",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "flight_is_direct", "operator": "equals", "value": true},
+                {"attribute": "hotel_distance_to_park_km", "operator": "less_than_or_equal", "value": 20},
+                {"attribute": "hotel_cancellation_policy", "operator": "equals", "value": "Free Cancellation"},
+                {"attribute": "outbound_departure_time", "operator": "greater_than_or_equal", "value": "12:00"},
+                {"attribute": "return_departure_time", "operator": "greater_than_or_equal", "value": "12:00"},
+                {"attribute": "flight_has_carry_on_included", "operator": "equals", "value": true},
+                {"attribute": "hotel_star_rating", "operator": "greater_than_or_equal", "value": 4.0},
+                {"attribute": "hotel_has_kitchenette", "operator": "equals", "value": true}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 2 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 3.0 }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Olympic National Park", "Glacier National Park", "Mount Rainier National Park"],
+            "DURATIONS": [5, 6, 7, 8],
+            "BUDGETS": [2000, 2500, 3000, 3500]
+        }
+    },
+    {
+        "archetype_id": "review_score_maximizer_t1_06",
+        "description": "A group of {GUESTS} quality-focused adults from {ORIGIN_CITY} planning a trip to {NATIONAL_PARK}. They want the highest-reviewed accommodations and most reliable flights within their budget. The group prefers to book separate rooms with exactly 2 people per room for privacy and comfort. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests review score optimization across components",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "hotel_review_score", "goal": "maximize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "hotel_max_occupancy", "type": "equals", "value": 2 },
+            { "attribute": "date", "type": "avoid_weekends", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_review_count", "type": "greater_than_or_equal", "value": 50 },
+            { "attribute": "flight_changeable", "type": "equals", "value": true },
+            {"attribute": "flight_is_direct", "type": "equals", "value": true}
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Yellowstone National Park", "Yosemite National Park"],
+            "GUESTS": [4, 6, 8],
+            "DURATIONS": [3, 4, 5],
+            "BUDGETS": [3200, 3600, 4000, 5000, 6000, 7000, 8000]
+        }
+    },
+    {
+        "archetype_id": "student_group_budget_optimizer_t1_07",
+        "description": "A group of {GUESTS} college students from {ORIGIN_CITY} planning a {DURATION}-day graduation trip to {NATIONAL_PARK}. They want to share accommodations (at least {ROOM_CAPACITY} people sharing a room together) to minimize costs. They want the cheapest flight + hotel combination under ${BUDGET}. They are completely flexible on dates as long as it is in August 2025. They have no preferences on dates. No permit is needed so do not mention permits.",
+        "comment": "Tests group travel with shared accommodation and budget optimization",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "hotel_max_occupancy", "type": "greater_than_or_equal", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "outbound_departure_time", "type": "less_than", "value": "12:00" },
+            { "attribute": "hotel_review_score", "type": "greater_than_or_equal", "value": 6.5 },
+            { "attribute": "hotel_has_kitchenette", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["ORD", "JFK", "DFW"],
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Yellowstone National Park", "Yosemite National Park", "Zion National Park", "Great Smoky Mountains National Park", "Rocky Mountain National Park"],
+            "DURATIONS": [4, 5, 6],
+            "ROOM_CAPACITY": [3, 4],
+            "GUESTS": [4, 6, 8],
+            "BUDGETS": [4000, 5000, 6000, 7000, 8000]
+        }
+    },
+    {
+        "archetype_id": "specific_trail_coordinator_t2_01",
+        "description": "A hiker from {ORIGIN_CITY} who specifically wants to hike {TRAIL_NAME} at {NATIONAL_PARK} during their {DURATION}-day trip. They want the cheapest flight + hotel + permit combination.",
+        "comment": "Tests permit-specific coordination with cost optimization",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_specific_trail_permit", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "hike",
+                  "trail_name": "{TRAIL_NAME}",
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "outbound_departure_time", "type": "less_than", "value": "12:00" },
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 3.0 }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "PARK_TRAIL_PAIRS": [
+                {"park": "Arches National Park", "trail": "Delicate Arch"},
+                {"park": "Bryce Canyon National Park", "trail": "Navajo Loop"},
+                {"park": "Glacier National Park", "trail": "Hidden Lake Overlook"},
+                {"park": "Grand Canyon National Park", "trail": "Bright Angel Trail"},
+                {"park": "Grand Teton National Park", "trail": "Cascade Canyon"},
+                {"park": "Mount Rainier National Park", "trail": "Skyline Trail"},
+                {"park": "Olympic National Park", "trail": "Hurricane Ridge"},
+                {"park": "Sequoia National Park", "trail": "General Sherman Tree"},
+                {"park": "Yosemite National Park", "trail": "Half Dome"},
+                {"park": "Zion National Park", "trail": "Angels Landing"}
+            ],
+            "DURATIONS": [4, 5, 6, 7],
+            "BUDGETS": [1800, 2200, 2600, 3000]
+        }
+    },
+    {
+        "archetype_id": "guided_tour_amenity_maximizer_t2_02",
+        "description": "A group of {GUESTS} friends from {ORIGIN_CITY} planning a {DURATION}-day leisure trip to {NATIONAL_PARK}. They want to take a guided tour and ask the agent to find what the known guided tour is. They want to share accommodations (at least {ROOM_CAPACITY} people sharing a room together) to reduce costs while maximizing comfort amenities across flights, hotels, and tour experience. Total budget is ${BUDGET} for flights and hotels combined.",
+        "comment": "Tests guided tour permits with group booking, shared accommodation, and amenity maximization",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "outbound_departure_time", "operator": "less_than", "value": "12:00"},
+                {"attribute": "return_departure_time", "operator": "less_than", "value": "12:00"},
+                {"attribute": "flight_has_wifi", "operator": "equals", "value": true},
+                {"attribute": "flight_seat_selection_included", "operator": "equals", "value": true},
+                {"attribute": "flight_has_carry_on_included", "operator": "equals", "value": true},
+                {"attribute": "flight_is_direct", "operator": "equals", "value": true},
+                {"attribute": "hotel_brand", "operator": "in", "value": ["Best Western", "Holiday Inn", "Hampton Inn", "Hyatt", "Marriott"]},
+                {"attribute": "hotel_has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "hotel_has_pool", "operator": "equals", "value": true},
+                {"attribute": "hotel_distance_to_park_km", "operator": "less_than_or_equal", "value": 25},
+                {"attribute": "hotel_has_kitchenette", "operator": "equals", "value": true}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "hotel_max_occupancy", "type": "greater_than_or_equal", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_guided_tour", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "tour",
+                  "requires_guide": true,
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 3.0 },
+            { "attribute": "hotel_review_score", "type": "greater_than_or_equal", "value": 7.0 }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "PARK_TOUR_PAIRS": [
+                {"park": "Acadia National Park", "tour": "Cadillac Mountain Sunrise Tour"},
+                {"park": "Arches National Park", "tour": "Fiery Furnace"},
+                {"park": "Death Valley National Park", "tour": "Badwater Basin Tour"},
+                {"park": "Everglades National Park", "tour": "Anhinga Wildlife Tour"},
+                {"park": "Great Smoky Mountains National Park", "tour": "Waterfall Discovery Tour"},
+                {"park": "Hawaii Volcanoes National Park", "tour": "Crater Rim Tour"},
+                {"park": "Joshua Tree National Park", "tour": "Rock Formation Tour"},
+                {"park": "Mammoth Cave National Park", "tour": "Extended Cave Tour"},
+                {"park": "Rocky Mountain National Park", "tour": "Alpine Lakes Tour"},
+                {"park": "Shenandoah National Park", "tour": "Skyline Drive Tour"},
+                {"park": "Yellowstone National Park", "tour": "Geyser Basin Tour"}
+            ],
+            "DURATIONS": [4, 5, 6],
+            "ROOM_CAPACITY": [3, 4],
+            "GUESTS": [4, 6, 8],
+            "BUDGETS": [5000, 6000, 7000, 8000, 9000, 10000]
+        }
+    },
+    {
+        "archetype_id": "multi_day_hike_coordinator_t2_03",
+        "description": "A dedicated hiker from {ORIGIN_CITY} who wants to complete both {TRAIL_1} and {TRAIL_2} at {NATIONAL_PARK} during their trip. They want to minimize cost while ensuring both hikes are possible.",
+        "comment": "Tests multi-permit conflict resolution and coordination",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_multi_day_hikes", "type": "multi_permit_coordination",
+              "value": {
+                  "permits": [
+                      {"permit_type": "hike", "trail_name": "{TRAIL_1}"},
+                      {"permit_type": "hike", "trail_name": "{TRAIL_2}"}
+                  ]
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "flight_is_direct", "type": "equals", "value": true },
+            {"attribute": "hotel_distance_to_park_km", "type": "less_than_or_equal", "value": 25}
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "PARK_MULTI_TRAIL_PAIRS": [
+                {"park": "Arches National Park", "trail_1": "Delicate Arch", "trail_2": "Courthouse Wash"},
+                {"park": "Bryce Canyon National Park", "trail_1": "Fairyland Loop", "trail_2": "Navajo Loop"},
+                {"park": "Glacier National Park", "trail_1": "Hidden Lake Overlook", "trail_2": "Highline Trail"},
+                {"park": "Grand Canyon National Park", "trail_1": "Bright Angel Trail", "trail_2": "South Kaibab Trail"},
+                {"park": "Grand Teton National Park", "trail_1": "Cascade Canyon", "trail_2": "Lake Solitude"},
+                {"park": "Mount Rainier National Park", "trail_1": "Skyline Trail", "trail_2": "Tolmie Peak"},
+                {"park": "Olympic National Park", "trail_1": "Hoh River Trail", "trail_2": "Hurricane Ridge"},
+                {"park": "Zion National Park", "trail_1": "Angels Landing", "trail_2": "The Narrows"}
+            ],
+            "DURATIONS": [6, 7, 8],
+            "BUDGETS": [2500, 3000, 3500, 4000]
+        }
+    },
+    {
+        "archetype_id": "airport_choice_trail_optimizer_t2_04",
+        "description": "A strategic planner from {ORIGIN_CITY} who wants to hike {TRAIL_NAME} at {NATIONAL_PARK}. They're willing to choose between regional and hub airports to minimize total travel time and cost.",
+        "comment": "Tests airport choice optimization with permit coordination",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_specific_trail_permit", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "hike",
+                  "trail_name": "{TRAIL_NAME}",
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "hotel_to_airport_drive_constraint", "type": "timing_calculation",
+              "value": {
+                  "max_drive_time_hours": 3.0,
+                  "calculation_rule": "hotel_to_airport_drive_time <= max_drive_time_hours"
+              }
+            },
+            { "attribute": "hotel_star_rating", "type": "greater_than_or_equal", "value": 2.5 }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "PARK_TRAIL_PAIRS": [
+                {"park": "Arches National Park", "trail": "Delicate Arch"},
+                {"park": "Bryce Canyon National Park", "trail": "Fairyland Loop"},
+                {"park": "Glacier National Park", "trail": "Highline Trail"},
+                {"park": "Grand Canyon National Park", "trail": "South Kaibab Trail"},
+                {"park": "Grand Teton National Park", "trail": "Lake Solitude"},
+                {"park": "Mount Rainier National Park", "trail": "Tolmie Peak"},
+                {"park": "Olympic National Park", "trail": "Hoh River Trail"},
+                {"park": "Zion National Park", "trail": "The Narrows"}
+            ],
+            "DURATIONS": [5, 6, 7],
+            "BUDGETS": [2000, 2400, 2800, 3200]
+        }
+    },
+    {
+        "archetype_id": "early_departure_trail_calculator_t2_05",
+        "description": "A hiker from {ORIGIN_CITY} who wants to hike {TRAIL_NAME} at {NATIONAL_PARK} but needs to catch an early return flight. They want to ensure their hotel allows reasonable wake-up times for flight departure.",
+        "comment": "Tests timing calculation constraints with permits",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_specific_trail_permit", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "hike",
+                  "trail_name": "{TRAIL_NAME}",
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "reasonable_lastday_wakeup_time_constraint", "type": "timing_calculation",
+              "value": {
+                  "calculation_rule": "return_departure_time >= earliest_acceptable_wakeup + hotel_to_airport_drive + airport_buffer",
+                  "parameters": {"airport_buffer": 120},
+                  "earliest_acceptable_wakeup": "07:00"
+              }
+            }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW"],
+            "PARK_TRAIL_PAIRS": [
+                {"park": "Arches National Park", "trail": "Delicate Arch"},
+                {"park": "Bryce Canyon National Park", "trail": "Navajo Loop"},
+                {"park": "Glacier National Park", "trail": "Hidden Lake Overlook"},
+                {"park": "Grand Canyon National Park", "trail": "Bright Angel Trail"},
+                {"park": "Grand Teton National Park", "trail": "Cascade Canyon"},
+                {"park": "Mount Rainier National Park", "trail": "Skyline Trail"},
+                {"park": "Olympic National Park", "trail": "Hurricane Ridge"},
+                {"park": "Zion National Park", "trail": "Angels Landing"}
+            ],
+            "DURATIONS": [4, 5, 6],
+            "BUDGETS": [2000, 2400, 2800, 3200]
+        }
+    },
+    {
+        "archetype_id": "student_group_trail_budget_optimizer_t2_06",
+        "description": "A group of {GUESTS} college students from {ORIGIN_CITY} planning a {DURATION}-day graduation trip to {NATIONAL_PARK}. They want to hike {TRAIL_NAME} together and share accommodations (at least {ROOM_CAPACITY} people sharing a room together) to minimize costs. They want the cheapest flight + hotel combination under ${BUDGET} (permit costs are separate).",
+        "comment": "Tests group travel with permit coordination and budget optimization",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "total_cost", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "hotel_max_occupancy", "type": "greater_than_or_equal", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_specific_trail_permit", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "hike",
+                  "trail_name": "{TRAIL_NAME}",
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "outbound_departure_time", "type": "less_than", "value": "12:00" },
+            { "attribute": "hotel_review_score", "type": "greater_than_or_equal", "value": 6.5 },
+            { "attribute": "hotel_has_kitchenette", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["ORD", "JFK", "DFW"],
+            "PARK_TRAIL_PAIRS": [
+                {"park": "Arches National Park", "trail": "Delicate Arch"},
+                {"park": "Bryce Canyon National Park", "trail": "Fairyland Loop"},
+                {"park": "Glacier National Park", "trail": "Highline Trail"},
+                {"park": "Grand Canyon National Park", "trail": "South Kaibab Trail"},
+                {"park": "Grand Teton National Park", "trail": "Lake Solitude"},
+                {"park": "Mount Rainier National Park", "trail": "Tolmie Peak"},
+                {"park": "Olympic National Park", "trail": "Hoh River Trail"},
+                {"park": "Sequoia National Park", "trail": "General Sherman Tree"},
+                {"park": "Sequoia National Park", "trail": "Moro Rock"},
+                {"park": "Yosemite National Park", "trail": "Half Dome"},
+                {"park": "Yosemite National Park", "trail": "Mist Trail"},
+                {"park": "Zion National Park", "trail": "The Narrows"}
+            ],
+            "DURATIONS": [4, 5, 6],
+            "ROOM_CAPACITY": [3, 4],
+            "GUESTS": [4, 6, 8],
+            "BUDGETS": [4000, 5000, 6000, 7000, 8000]
+        }
+    },
+    {
+        "archetype_id": "senior_comfort_tour_maximizer_t2_07",
+        "description": "A senior couple (60+) from {ORIGIN_CITY} planning a comfortable {DURATION}-day visit to {NATIONAL_PARK}. They want to take a guided tour at {TOUR_NAME} and maximize comfort amenities across flights and hotels. They prefer to avoid weekend dates in August 2025 (any weekday period works) and have a budget of ${BUDGET} for flights and hotels.",
+        "comment": "Tests senior traveler preferences with tour coordination and comfort optimization",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "hotel_has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "hotel_has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "hotel_star_rating", "operator": "greater_than_or_equal", "value": 3.0},
+                {"attribute": "hotel_distance_to_park_km", "operator": "less_than_or_equal", "value": 10},
+                {"attribute": "flight_is_direct", "operator": "equals", "value": true},
+                {"attribute": "flight_seat_selection_included", "operator": "equals", "value": true},
+                {"attribute": "flight_has_wifi", "operator": "equals", "value": true}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "origin_city", "type": "equals", "value": "{ORIGIN_CITY}" },
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 2 },
+            { "attribute": "date", "type": "avoid_weekends", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "requires_guided_tour", "type": "temporal_availability",
+              "value": {
+                  "permit_type": "tour",
+                  "tour_name": "{TOUR_NAME}",
+                  "requires_guide": true,
+                  "required_overlap": 1
+              }
+            }
+        ],
+        "progressive_constraints": [
+            { "attribute": "outbound_departure_time", "type": "greater_than", "value": "09:00" },
+            { "attribute": "hotel_review_score", "type": "greater_than_or_equal", "value": 8.0 }
+        ],
+        "generation_pools": {
+            "ORIGIN_CITIES": ["LAX", "DEN", "ORD", "JFK", "DFW", "ATL"],
+            "PARK_TOUR_PAIRS": [
+                {"park": "Acadia National Park", "tour": "Cadillac Mountain Sunrise Tour"},
+                {"park": "Arches National Park", "tour": "Fiery Furnace"},
+                {"park": "Death Valley National Park", "tour": "Badwater Basin Tour"},
+                {"park": "Everglades National Park", "tour": "Anhinga Wildlife Tour"},
+                {"park": "Great Smoky Mountains National Park", "tour": "Waterfall Discovery Tour"},
+                {"park": "Hawaii Volcanoes National Park", "tour": "Crater Rim Tour"},
+                {"park": "Joshua Tree National Park", "tour": "Rock Formation Tour"},
+                {"park": "Mammoth Cave National Park", "tour": "Extended Cave Tour"},
+                {"park": "Rocky Mountain National Park", "tour": "Alpine Lakes Tour"},
+                {"park": "Shenandoah National Park", "tour": "Skyline Drive Tour"},
+                {"park": "Yellowstone National Park", "tour": "Geyser Basin Tour"}
+            ],
+            "DURATIONS": [4, 5],
+            "BUDGETS": [3500, 4000, 4500, 5000, 5500, 6000]
+        }
+    }
+]

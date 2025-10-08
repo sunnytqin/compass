@@ -1,0 +1,140 @@
+============================================================
+CONVERSATION EFFICIENCY ANALYSIS REPORT
+============================================================
+
+📊 OVERALL STATISTICS
+Total conversations analyzed: 3082
+Average conversation length: 4.6 turns
+Median conversation length: 4 turns
+Range: 2-10 turns
+
+Post-constraint conversation statistics:
+Average post-constraint length: 0.9 turns
+Median post-constraint length: 1 turns
+Minimum: 0 turns
+Maximum: 3 turns
+
+========================================
+Think Models
+========================================
+
+GPT-5:
+  Solve Rate: 86.9%
+  Optimal Rate: 50.6%
+  Avg Conversation Length: 3.9 turns
+  Median: 3 turns
+  Avg Post-Constraint: 0.3 turns
+  Median Post-Constraint: 0 turns
+  Post-constraint ratio: 8.8% of conversation
+
+Claude Opus 4.1:
+  Solve Rate: 70.7%
+  Optimal Rate: 36.4%
+  Avg Conversation Length: 4.5 turns
+  Median: 4 turns
+  Avg Post-Constraint: 1.0 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 21.6% of conversation
+
+Claude Opus 4:
+  Solve Rate: 70.6%
+  Optimal Rate: 34.9%
+  Avg Conversation Length: 4.6 turns
+  Median: 4 turns
+  Avg Post-Constraint: 1.0 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 22.1% of conversation
+
+Gemini 2.5 Pro:
+  Solve Rate: 56.0%
+  Optimal Rate: 28.6%
+  Avg Conversation Length: 4.7 turns
+  Median: 4 turns
+  Avg Post-Constraint: 1.1 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 23.1% of conversation
+
+========================================
+Closed-Source Models
+========================================
+
+GPT-4.1:
+  Solve Rate: 65.0%
+  Optimal Rate: 25.9%
+  Avg Conversation Length: 4.1 turns
+  Median: 3 turns
+  Avg Post-Constraint: 0.5 turns
+  Median Post-Constraint: 0 turns
+  Post-constraint ratio: 11.3% of conversation
+
+Claude Sonnet 4:
+  Solve Rate: 68.7%
+  Optimal Rate: 34.0%
+  Avg Conversation Length: 4.3 turns
+  Median: 4 turns
+  Avg Post-Constraint: 0.7 turns
+  Median Post-Constraint: 0 turns
+  Post-constraint ratio: 16.8% of conversation
+
+GPT-4o:
+  Solve Rate: 51.1%
+  Optimal Rate: 21.6%
+  Avg Conversation Length: 4.3 turns
+  Median: 4 turns
+  Avg Post-Constraint: 0.6 turns
+  Median Post-Constraint: 0 turns
+  Post-constraint ratio: 14.4% of conversation
+
+Gemini 2.5 Flash:
+  Solve Rate: 50.9%
+  Optimal Rate: 23.0%
+  Avg Conversation Length: 5.3 turns
+  Median: 5 turns
+  Avg Post-Constraint: 1.6 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 29.8% of conversation
+
+========================================
+Open-Source Models
+========================================
+
+Qwen3 8B:
+  Solve Rate: 24.2%
+  Optimal Rate: 10.1%
+  Avg Conversation Length: 4.5 turns
+  Median: 4 turns
+  Avg Post-Constraint: 0.9 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 20.2% of conversation
+
+Qwen3 32B:
+  Solve Rate: 32.8%
+  Optimal Rate: 13.0%
+  Avg Conversation Length: 4.7 turns
+  Median: 4 turns
+  Avg Post-Constraint: 1.0 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 20.9% of conversation
+
+Qwen3 14B:
+  Solve Rate: 37.7%
+  Optimal Rate: 13.7%
+  Avg Conversation Length: 5.2 turns
+  Median: 5 turns
+  Avg Post-Constraint: 1.3 turns
+  Median Post-Constraint: 1 turns
+  Post-constraint ratio: 25.9% of conversation
+
+========================================
+TOP PERFORMERS BY EFFICIENCY
+========================================
+
+🏆 Most Efficient (>70% solve rate, shortest conversations):
+1. GPT-5: 3.9 turns, 86.9% solve rate
+2. Claude Opus 4.1: 4.5 turns, 70.7% solve rate
+3. Claude Opus 4: 4.6 turns, 70.6% solve rate
+
+⚡ Fastest Post-Constraint Completion:
+1. GPT-5: 0.3 turns after revelation
+2. GPT-4.1: 0.5 turns after revelation
+3. GPT-4o: 0.6 turns after revelation

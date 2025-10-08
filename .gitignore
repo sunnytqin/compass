@@ -1,0 +1,74 @@
+# Environments
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific
+conversation_report.html
+*.log
+outputs/
+tmp/
+data/
+legacy/
+api_data/raw_responses/
+*.html
+conversations/
+api_data/hotels/raw_responses/
+notebooks/figures
+analysis/*.png
+analysis/*.pdf
+deprecated_*
+human_eval/sample_conversations*
+.claude
+*/legacy*
+tasks/*.md
+tasks/tasks_complex_archetypes_parked.json
+human_eval/
+test_api/
+cleanup_orphaned_conversations.py
+CLAUDE.md
+config.yaml
+api_data/**/*.py
+.git_backup_*/
+create_fresh_repo.sh
+preview_fresh_repo.sh

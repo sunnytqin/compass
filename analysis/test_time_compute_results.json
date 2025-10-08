@@ -1,0 +1,65 @@
+{
+  "agent_claude-sonnet-4_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 566998,
+    "total_conversations": 150,
+    "avg_tokens_per_conversation": 3779.9866666666667,
+    "optimal_rate": 0.4866666666666667,
+    "success_rate": 0.86,
+    "optimal_count": 73,
+    "success_count": 129
+  },
+  "agent_claude-opus-4_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 505225,
+    "total_conversations": 142,
+    "avg_tokens_per_conversation": 3557.9225352112676,
+    "optimal_rate": 0.5492957746478874,
+    "success_rate": 0.8169014084507042,
+    "optimal_count": 78,
+    "success_count": 116
+  },
+  "agent_gemini-2.5-flash_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 218524,
+    "total_conversations": 150,
+    "avg_tokens_per_conversation": 1456.8266666666666,
+    "optimal_rate": 0.3466666666666667,
+    "success_rate": 0.6533333333333333,
+    "optimal_count": 52,
+    "success_count": 98
+  },
+  "agent_gemini-2.5-pro_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 201567,
+    "total_conversations": 149,
+    "avg_tokens_per_conversation": 1352.7986577181207,
+    "optimal_rate": 0.4161073825503356,
+    "success_rate": 0.697986577181208,
+    "optimal_count": 62,
+    "success_count": 104
+  },
+  "agent_gpt-4.1_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 212017,
+    "total_conversations": 150,
+    "avg_tokens_per_conversation": 1413.4466666666667,
+    "optimal_rate": 0.32666666666666666,
+    "success_rate": 0.6333333333333333,
+    "optimal_count": 49,
+    "success_count": 95
+  },
+  "agent_gpt-4o_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 141293,
+    "total_conversations": 150,
+    "avg_tokens_per_conversation": 941.9533333333334,
+    "optimal_rate": 0.24,
+    "success_rate": 0.68,
+    "optimal_count": 36,
+    "success_count": 102
+  },
+  "agent_gpt-5_user_gpt-4o_tools_full": {
+    "total_agent_output_tokens": 2634294,
+    "total_conversations": 150,
+    "avg_tokens_per_conversation": 17561.96,
+    "optimal_rate": 0.74,
+    "success_rate": 0.94,
+    "optimal_count": 111,
+    "success_count": 141
+  }
+}

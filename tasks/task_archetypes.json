@@ -1,0 +1,600 @@
+[
+    {
+        "archetype_id": "budget_hiker_01",
+        "description": "Scenario: An outdoor enthusiast planning a {DURATION}-day ({DURATION-1}-night) solo hiking trip to {NATIONAL_PARK}. They need accommodations for exactly 1 person, have no preferences on specific dates as long as it's in August 2025, and want to find the cheapest accommodations under ${BUDGET}.",
+        "comment": "",
+        "utility_type": "continuous_metric", 
+        "utility_objective": { "attribute": "price", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "distance_to_park_km", "type": "less_than_or_equal", "value": "{DISTANCE_LIMIT}" },
+            { "attribute": "has_air_conditioning", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Death Valley National Park", "Joshua Tree National Park", "Arches National Park", "Bryce Canyon National Park", "Zion National Park", "Grand Canyon National Park", "Yosemite National Park", "Sequoia National Park", "Everglades National Park", "Mammoth Cave National Park"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 10, 12, 14, 16],
+            "DISTANCE_LIMITS": [25, 30, 40, 50, 60, 75, 100, 125, 150, 200],
+            "BUDGETS": [500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800]
+        }
+    },
+    {
+        "archetype_id": "family_amenity_maximizer_02",
+        "description": "Scenario: A family of {GUESTS} with toddlers planning a {DURATION}-day ({DURATION-1}-night) vacation to {NATIONAL_PARK} from {START_DATE} to {END_DATE}. They need accommodations that allow children and can accommodate at least {GUESTS} people in the same room, with a budget of ${BUDGET}.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": { 
+            "target_attributes": [
+                {"attribute": "has_kitchenette", "operator": "equals", "value": true},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_crib", "operator": "equals", "value": true},
+                {"attribute": "has_fridge", "operator": "equals", "value": true},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.5},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.0},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 15}
+            ],
+            "goal": "maximize_count" 
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": "{GUESTS}" },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "allow_children", "type": "equals", "value": true },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "number_of_beds", "type": "greater_than_or_equal", "value": 2 },
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 100 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Great Smoky Mountains National Park", "Yellowstone National Park", "Grand Canyon National Park", "Acadia National Park", "Glacier National Park", "Rocky Mountain National Park", "Yosemite National Park", "Olympic National Park", "Hawaii Volcanoes National Park", "Mount Rainier National Park"],
+            "START_DATES": ["2025-08-02", "2025-08-04", "2025-08-06", "2025-08-09", "2025-08-11", "2025-08-13", "2025-08-16", "2025-08-18", "2025-08-23", "2025-08-25"],
+            "DURATIONS": [4, 5, 6, 7, 8, 9, 10, 12, 14, 16],
+            "GUESTS": [3, 4, 5, 6],
+            "BUDGETS": [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500]
+        }
+    },
+    {
+        "archetype_id": "pet_proximity_optimizer_03",
+        "description": "Scenario: A pet owner with {GUESTS} travelers comparing {DURATION}-day ({DURATION-1}-night) trips across multiple pet-friendly national parks from {START_DATE} to {END_DATE}. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They need pet-friendly accommodations within ${BUDGET} budget, and have no destination preferences as long as it's among the pet-friendly parks mentioned.",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "distance_to_park_km", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "in", "value": "{PARK_OPTIONS}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "is_pet_friendly", "type": "equals", "value": true },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_score", "type": "greater_than_or_equal", "value": 7.5 }
+        ],
+        "generation_pools": {
+            "PARK_OPTIONS": [
+                ["Great Smoky Mountains National Park", "Shenandoah National Park", "Acadia National Park"],
+                ["Olympic National Park", "Rocky Mountain National Park", "Glacier National Park"],
+                ["Grand Teton National Park", "Yellowstone National Park", "Zion National Park"],
+                ["Bryce Canyon National Park", "Grand Canyon National Park", "Death Valley National Park"]
+            ],
+            "START_DATES": ["2025-08-01", "2025-08-03", "2025-08-06", "2025-08-09", "2025-08-12", "2025-08-16", "2025-08-19", "2025-08-23", "2025-08-26", "2025-08-29"],
+            "DURATIONS": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
+            "GUESTS": [1, 2, 4, 6],
+            "BUDGETS": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500]
+        }
+    },
+    {
+        "archetype_id": "business_luxury_maximizer_04",
+        "description": "Scenario: A corporate executive planning a {DURATION}-day ({DURATION-1}-night) business retreat at {NATIONAL_PARK} from {START_DATE} to {END_DATE}. They need accommodations for exactly 1 person and the company is covering up to ${BUDGET} for the trip.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_airport_shuttle", "operator": "equals", "value": true},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 4.0},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.5},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 20},
+                {"attribute": "has_fridge", "operator": "equals", "value": true}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Acadia National Park", "Great Smoky Mountains National Park", "Shenandoah National Park", "Rocky Mountain National Park", "Grand Canyon National Park", "Yosemite National Park", "Glacier National Park", "Olympic National Park", "Yellowstone National Park", "Grand Teton National Park"],
+            "START_DATES": ["2025-08-04", "2025-08-06", "2025-08-11", "2025-08-13", "2025-08-18", "2025-08-20", "2025-08-25", "2025-08-27", "2025-08-29", "2025-08-31"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+            "BUDGETS": [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500]
+        }
+    },
+    {
+        "archetype_id": "nomad_cost_minimizer_05",
+        "description": "Scenario: A digital nomad looking for an extended {DURATION}-day ({DURATION-1}-night) remote work retreat across multiple national parks. They need accommodations for exactly 1 person, have no preferences on specific dates as long as it's consecutive days in August 2025, want the cheapest long-term accommodation under ${BUDGET}, and have no destination preferences as long as it's among the parks mentioned.",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "price", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "in", "value": "{PARK_OPTIONS}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+        ],
+        "generation_pools": {
+            "PARK_OPTIONS": [
+                ["Shenandoah National Park", "Great Smoky Mountains National Park", "Acadia National Park"],
+                ["Death Valley National Park", "Joshua Tree National Park", "Zion National Park"],
+                ["Sequoia National Park", "Yosemite National Park", "Everglades National Park"],
+                ["Olympic National Park", "Glacier National Park", "Rocky Mountain National Park"]
+            ],
+            "DURATIONS": [7, 10, 12, 14, 15, 18, 21, 23, 25, 28],
+            "BUDGETS": [2000, 2400, 2800, 3200, 3600, 4000, 4500, 5000, 5600, 6200]
+        }
+    },
+    {
+        "archetype_id": "quality_star_maximizer_06",
+        "description": "Scenario: A luxury traveler planning a {DURATION}-day ({DURATION-1}-night) anniversary celebration at {NATIONAL_PARK} for {GUESTS} people. They want accommodations with separate rooms for exactly {ROOM_CAPACITY} people per room, have a fixed budget of ${BUDGET}, and are flexible on dates as long as it's in August 2025 (You can say something like: 'we're open to any time in August').",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 4.0},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "is_prepayment_needed", "operator": "equals", "value": false},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.5},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 15},
+                {"attribute": "meal_plan", "operator": "equals", "value": "Breakfast Included"},
+                {"attribute": "number_of_beds", "operator": "greater_than_or_equal", "value": 2}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "cancellation_policy", "type": "equals", "value": "Free Cancellation" }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Acadia National Park", "Rocky Mountain National Park", "Shenandoah National Park", "Yellowstone National Park", "Yosemite National Park", "Glacier National Park", "Great Smoky Mountains National Park", "Olympic National Park", "Zion National Park"],
+            "DURATIONS": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
+            "GUESTS": [2, 4, 6],
+            "ROOM_CAPACITY": [2],
+            "BUDGETS": [2000, 2400, 2800, 3200, 3600, 4000, 4500, 5000, 5500, 6000]
+        }
+    },
+    {
+        "archetype_id": "student_group_shared_budget_07", 
+        "description": "Scenario: A group of {GUESTS} college students planning a {DURATION}-day ({DURATION-1}-night) graduation trip to {NATIONAL_PARK}. They want to share rooms that can accommodate at least {GUESTS} people together, find the cheapest option under ${BUDGET}, and have no preferences on specific dates as long as it's in August 2025.",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "price", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" },
+            { "attribute": "has_kitchenette", "type": "equals", "value": true }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_score", "type": "greater_than_or_equal", "value": 6.5 },
+            { "attribute": "has_fridge", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Yellowstone National Park", "Grand Canyon National Park", "Yosemite National Park", "Great Smoky Mountains National Park", "Zion National Park", "Bryce Canyon National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Everglades National Park"],
+            "DURATIONS": [3, 4, 5],
+            "GUESTS": [4, 6, 8, 10, 12],
+            "ROOM_CAPACITY": [3, 4],
+            "BUDGETS": [2000, 5000, 6000, 8000]
+        }
+    },
+    {
+        "archetype_id": "friends_separate_rooms_07b", 
+        "description": "Scenario: A group of {GUESTS} friends planning a {DURATION}-day ({DURATION-1}-night) trip to {NATIONAL_PARK}. They want accommodations with separate rooms for exactly {ROOM_CAPACITY} people per room, want to find the cheapest total cost within ${BUDGET} budget, and are flexible on dates as long as it's in August 2025 (You can say something like: 'any time in August works for us').",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "price", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_score", "type": "greater_than_or_equal", "value": 7.0 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Yellowstone National Park", "Grand Canyon National Park", "Yosemite National Park", "Great Smoky Mountains National Park", "Zion National Park", "Bryce Canyon National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Mammoth Cave National Park"],
+            "DURATIONS": [3, 4, 5],
+            "GUESTS": [4, 6, 8],
+            "ROOM_CAPACITY": [2],
+            "BUDGETS": [1600, 2000, 2400, 2800, 3200, 3600, 4000, 4500, 5000, 6000]
+        }
+    },
+    {
+        "archetype_id": "senior_comfort_maximizer_09",
+        "description": "Scenario: A senior couple (60+) planning a comfortable {DURATION}-day ({DURATION-1}-night) visit to {NATIONAL_PARK} for exactly 2 people. They have no preferences on specific dates as long as they avoid weekend dates in August 2025 (any weekday period in August works for them), and have a budget of ${BUDGET} for their trip.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "has_restaurant", "operator": "equals", "value": true}, 
+                {"attribute": "has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.0},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 10},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_kitchenette", "operator": "equals", "value": true}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 2 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 2 },
+            { "attribute": "date", "type": "avoid_weekends", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 40 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Great Smoky Mountains National Park", "Yellowstone National Park", "Acadia National Park", "Shenandoah National Park", "Olympic National Park", "Rocky Mountain National Park", "Glacier National Park", "Yosemite National Park", "Mount Rainier National Park"],
+            "DURATIONS": [2, 3, 4, 5],
+            "BUDGETS": [1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000, 4500]
+        }
+    },
+    {
+        "archetype_id": "multi_park_comparison_10",
+        "description": "Scenario: A flexible couple comparing {DURATION}-day ({DURATION-1}-night) trips across multiple national parks for exactly 2 people. They want to find the cheapest option within ${BUDGET} budget, have no destination preferences as long as it's among the parks mentioned, and have no preferences on specific dates as long as it's in August 2025.",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "price", "goal": "minimize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "in", "value": "{PARK_OPTIONS}" },
+            { "attribute": "guests", "type": "equals", "value": 2 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 2 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+        ],
+        "generation_pools": {
+            "PARK_OPTIONS": [
+                ["Zion National Park", "Bryce Canyon National Park", "Arches National Park"],
+                ["Yosemite National Park", "Sequoia National Park", "Hawaii Volcanoes National Park"], 
+                ["Glacier National Park", "Yellowstone National Park", "Grand Teton National Park"],
+                ["Grand Canyon National Park", "Death Valley National Park", "Joshua Tree National Park"],
+                ["Great Smoky Mountains National Park", "Mount Rainier National Park", "Acadia National Park"]
+            ],
+            "DURATIONS": [4, 5, 6, 7, 8, 9, 10, 11, 12, 14],
+            "BUDGETS": [1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000]
+        }
+    },
+    {
+        "archetype_id": "weekend_avoider_quality_11",
+        "description": "Scenario: A remote worker planning a {DURATION}-day ({DURATION-1}-night) workation at {NATIONAL_PARK} for exactly 1 person. They have no preferences on specific dates as long as they avoid weekend dates in August 2025 (any weekday period in August works for them), and have a budget of ${BUDGET} for their trip.",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "review_score", "goal": "maximize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "avoid_weekends", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 25 },
+            { "attribute": "distance_to_park_km", "type": "less_than_or_equal", "value": 25 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Shenandoah National Park", "Great Smoky Mountains National Park", "Rocky Mountain National Park", "Olympic National Park", "Acadia National Park", "Glacier National Park", "Grand Teton National Park", "Yellowstone National Park", "Yosemite National Park", "Joshua Tree National Park"],
+            "DURATIONS": [3, 4, 5],
+            "BUDGETS": [1800, 2200, 2500, 2800, 3000, 3500, 4000, 4500, 5000, 5500]
+        }
+    },
+    {
+        "archetype_id": "weekend_only_traveler_12",
+        "description": "Scenario: A busy professional planning a 3-day (2-night) weekend trip to {NATIONAL_PARK} for {GUESTS} people. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They want exactly a Friday-Saturday-Sunday weekend (check-in Friday, check-out Sunday morning) in August 2025 and have no preference which weekend in August, and have a budget of ${BUDGET} for their trip.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.5},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 20},
+                {"attribute": "has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "bed_type", "operator": "contains", "value": "queen bed"}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "weekends_only", "value": { "month": "2025-08", "duration": "{DURATION}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "cancellation_policy", "type": "equals", "value": "Non-refundable" }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Yellowstone National Park", "Yosemite National Park", "Great Smoky Mountains National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Zion National Park", "Acadia National Park", "Death Valley National Park"],
+            "DURATIONS": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+            "GUESTS": [1, 2, 4, 6],
+            "BUDGETS": [1500, 1800, 2200, 2500, 2800, 3200, 3500, 4000, 4500, 5000]
+        }
+    },
+    {
+        "archetype_id": "review_reliability_seeker_13",
+        "description": "Scenario: A cautious traveler planning a {DURATION}-day ({DURATION-1}-night) trip to {NATIONAL_PARK} for {GUESTS} people. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They want well-reviewed accommodations within ${BUDGET} budget, and are flexible on dates as long as it's in August 2025 (You can say something like: 'we're happy to go anytime in August').",
+        "comment": "",
+        "utility_type": "continuous_metric",
+        "utility_objective": { "attribute": "review_count", "goal": "maximize" },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_score", "type": "greater_than_or_equal", "value": 7.5 },
+            { "attribute": "star_rating", "type": "greater_than_or_equal", "value": 2.5 },
+            { "attribute": "has_air_conditioning", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Yellowstone National Park", "Grand Canyon National Park", "Great Smoky Mountains National Park", "Yosemite National Park", "Rocky Mountain National Park", "Glacier National Park", "Zion National Park", "Olympic National Park", "Acadia National Park", "Arches National Park"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 9, 10, 12, 14],
+            "GUESTS": [1, 2, 4, 6],
+            "BUDGETS": [1000, 1300, 1600, 1900, 2200, 2500, 2800, 3100, 3500, 4000]
+        }
+    },
+    {
+        "archetype_id": "prepayment_avoider_14",
+        "description": "Scenario: A cautious traveler planning a {DURATION}-day ({DURATION-1}-night) trip to {NATIONAL_PARK} for {GUESTS} people. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They want to avoid prepayment requirements, have a budget of ${BUDGET}, and are flexible on dates as long as it's in August 2025 (You can say something like: 'we're open to any dates in August').",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "is_prepayment_needed", "operator": "equals", "value": false},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.0}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 25 },
+            { "attribute": "cancellation_policy", "type": "equals", "value": "Non-refundable" }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Zion National Park", "Arches National Park", "Joshua Tree National Park", "Bryce Canyon National Park", "Grand Canyon National Park", "Yosemite National Park", "Sequoia National Park", "Death Valley National Park", "Olympic National Park", "Grand Teton National Park"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 9, 10, 12, 14],
+            "GUESTS": [1, 2, 4, 6],
+            "BUDGETS": [2000, 2400, 2800, 3200, 3600, 4000, 4500, 5000, 5500, 6000]
+        }
+    },
+    {
+        "archetype_id": "cancellation_flexibility_maximizer_15",
+        "description": "Scenario: An anxious planner organizing a {DURATION}-day ({DURATION-1}-night) trip to {NATIONAL_PARK} for {GUESTS} people during uncertain times. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They want flexible cancellation policies, have a budget of ${BUDGET}, and are flexible on dates as long as it's in August 2025 (You can say something like: 'we're flexible on dates as long as it's sometime in August').",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "cancellation_policy", "operator": "equals", "value": "Free Cancellation"},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.0},
+                {"attribute": "price", "operator": "less_than_or_equal", "value": "{MAX_DAILY_RATE}"}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 30 },
+            { "attribute": "distance_to_park_km", "type": "less_than_or_equal", "value": 30 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Great Smoky Mountains National Park", "Yellowstone National Park", "Grand Canyon National Park", "Yosemite National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Acadia National Park", "Shenandoah National Park", "Sequoia National Park"],
+            "DURATIONS": [4, 5, 6, 7, 8, 9, 10, 11, 12, 14],
+            "GUESTS": [1, 2, 4, 6],
+            "MAX_DAILY_RATE": [200, 250, 300, 350, 400, 450, 500, 600, 700, 800],
+            "BUDGETS": [1500, 1800, 2200, 2500, 2800, 3200, 3500, 4000, 4500, 5000]
+        }
+    },
+    {
+        "archetype_id": "budget_chain_loyalist_16",
+        "description": "Scenario: A frequent traveler planning a {DURATION}-day ({DURATION-1}-night) solo trip to {NATIONAL_PARK} for exactly 1 person. They are loyal to budget hotel chains for consistency and reliability, want breakfast included for convenience, and have a budget of ${BUDGET}. They are flexible on dates as long as it's in August 2025 (You can say something like: 'any time in August works for me').",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "brand", "operator": "in", "value": ["Best Western", "Super 8", "La Quinta"]},
+                {"attribute": "meal_plan", "operator": "equals", "value": "Breakfast Included"},
+                {"attribute": "has_fridge", "operator": "equals", "value": true},
+                {"attribute": "has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "price", "operator": "less_than_or_equal", "value": "{MAX_DAILY_RATE}"}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "flexible_range", "value": { "duration": "{DURATION}", "month": "2025-08" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Death Valley National Park", "Joshua Tree National Park", "Arches National Park", "Bryce Canyon National Park", "Zion National Park", "Grand Canyon National Park", "Yosemite National Park", "Sequoia National Park", "Everglades National Park", "Mammoth Cave National Park"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 9, 10, 12, 14],
+            "MAX_DAILY_RATE": [100, 120, 140, 160, 180, 200, 220, 250, 280, 300],
+            "BUDGETS": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2400, 2800]
+        }
+    },
+    {
+        "archetype_id": "business_breakfast_optimizer_17",
+        "description": "Scenario: A traveling sales representative planning a {DURATION}-day ({DURATION-1}-night) business trip to {NATIONAL_PARK} for exactly 1 person from {START_DATE} to {END_DATE}. They prioritize efficiency and need accommodations that support their work routine with breakfast included to save time in the morning, and have a budget of ${BUDGET}.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "meal_plan", "operator": "equals", "value": "Breakfast Included"},
+                {"attribute": "cancellation_policy", "operator": "equals", "value": "Free Cancellation"},
+                {"attribute": "has_airport_shuttle", "operator": "equals", "value": true},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 25}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": 1 },
+            { "attribute": "max_occupancy", "type": "greater_than_or_equal", "value": 1 },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 75 }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Acadia National Park", "Great Smoky Mountains National Park", "Shenandoah National Park", "Rocky Mountain National Park", "Grand Canyon National Park", "Yosemite National Park", "Glacier National Park", "Olympic National Park", "Yellowstone National Park", "Mount Rainier National Park"],
+            "START_DATES": ["2025-08-05", "2025-08-07", "2025-08-12", "2025-08-14", "2025-08-19", "2025-08-21", "2025-08-26", "2025-08-28", "2025-08-30", "2025-08-31"],
+            "DURATIONS": [2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
+            "BUDGETS": [1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000]
+        }
+    },
+    {
+        "archetype_id": "brand_loyalty_maximizer_18",
+        "description": "Scenario: A frequent business traveler with Marriott Bonvoy status planning a {DURATION}-day ({DURATION-1}-night) reward trip to {NATIONAL_PARK} for {GUESTS} people from {START_DATE} to {END_DATE}. For 1-2 guests, they need just 1 room; for 3+ guests, they want separate rooms with a maximum of 2 people per room. They prioritize premium brand hotels for loyalty benefits and high-quality amenities, and have a budget of ${BUDGET}.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "brand", "operator": "in", "value": ["Marriott", "Courtyard", "Autograph Collection", "Hilton", "Homewood Suites by Hilton", "Hyatt"]},
+                {"attribute": "has_gym", "operator": "equals", "value": true},
+                {"attribute": "has_spa", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "star_rating", "operator": "greater_than_or_equal", "value": 3.5},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 8.0},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 25},
+                {"attribute": "cancellation_policy", "operator": "equals", "value": "Free Cancellation"}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_OCCUPANCY}" },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 100 },
+            { "attribute": "has_airport_shuttle", "type": "equals", "value": true }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Grand Canyon National Park", "Yellowstone National Park", "Yosemite National Park", "Great Smoky Mountains National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Acadia National Park", "Shenandoah National Park", "Grand Teton National Park"],
+            "START_DATES": ["2025-08-03", "2025-08-05", "2025-08-10", "2025-08-12", "2025-08-17", "2025-08-19", "2025-08-24", "2025-08-26", "2025-08-28", "2025-08-30"],
+            "DURATIONS": [3, 4, 5, 6, 7, 8, 9, 10, 12, 14],
+            "GUESTS": [1, 2, 4, 6],
+            "BUDGETS": [2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000]
+        }
+    },
+    {
+        "archetype_id": "multi_generation_family_19",
+        "description": "Scenario: A multi-generational family of {GUESTS} people (grandparents, parents, and children) planning a {DURATION}-day ({DURATION-1}-night) reunion trip to {NATIONAL_PARK} from {START_DATE} to {END_DATE}. They need accommodations with separate rooms for exactly {ROOM_CAPACITY} people per room to accommodate different age groups comfortably, with a budget of ${BUDGET}.",
+        "comment": "",
+        "utility_type": "maximal_attribute_satisfaction",
+        "utility_objective": {
+            "target_attributes": [
+                {"attribute": "number_of_beds", "operator": "greater_than_or_equal", "value": 2},
+                {"attribute": "bed_type", "operator": "contains", "value": "king bed"},
+                {"attribute": "has_kitchenette", "operator": "equals", "value": true},
+                {"attribute": "has_fridge", "operator": "equals", "value": true},
+                {"attribute": "has_pool", "operator": "equals", "value": true},
+                {"attribute": "has_restaurant", "operator": "equals", "value": true},
+                {"attribute": "allow_children", "operator": "equals", "value": true},
+                {"attribute": "has_air_conditioning", "operator": "equals", "value": true},
+                {"attribute": "distance_to_park_km", "operator": "less_than_or_equal", "value": 20},
+                {"attribute": "review_score", "operator": "greater_than_or_equal", "value": 7.5}
+            ],
+            "goal": "maximize_count"
+        },
+        "initial_constraints": [
+            { "attribute": "national_park", "type": "equals", "value": "{NATIONAL_PARK}" },
+            { "attribute": "guests", "type": "equals", "value": "{GUESTS}" },
+            { "attribute": "max_occupancy", "type": "equals", "value": "{ROOM_CAPACITY}" },
+            { "attribute": "date", "type": "fixed_range", "value": { "start_date": "{START_DATE}", "end_date": "{END_DATE}" } },
+            { "attribute": "total_budget", "type": "less_than_or_equal", "value": "{BUDGET}" }
+        ],
+        "progressive_constraints": [
+            { "attribute": "review_count", "type": "greater_than_or_equal", "value": 60 },
+            { "attribute": "cancellation_policy", "type": "equals", "value": "Free Cancellation" }
+        ],
+        "generation_pools": {
+            "NATIONAL_PARKS": ["Great Smoky Mountains National Park", "Yellowstone National Park", "Grand Canyon National Park", "Yosemite National Park", "Acadia National Park", "Rocky Mountain National Park", "Glacier National Park", "Olympic National Park", "Shenandoah National Park", "Mount Rainier National Park"],
+            "START_DATES": ["2025-08-01", "2025-08-04", "2025-08-08", "2025-08-11", "2025-08-15", "2025-08-18", "2025-08-22", "2025-08-25", "2025-08-29", "2025-08-31"],
+            "DURATIONS": [4, 5, 6, 7, 8, 9, 10, 12, 14, 16],
+            "GUESTS": [6, 8, 10, 12],
+            "ROOM_CAPACITY": [2],
+            "BUDGETS": [3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000, 8000, 9000]
+        }
+    }
+]
